@@ -10,7 +10,7 @@
 - Windows 11 x64 / Windows 10 22H2 x64. Core Rust, GUI C#/WinUI3. Не подменять ядро внешним Mihomo/Xray/winws/winws2. Не добавлять Zapret1, самописную криптографию или C DPI FFI.
 - Точная сборка Mihomo из FlClashX — обязательный эталон поддерживаемой конфигурации и поведения. Оригинальный Xray определяет совместимость VLESS/REALITY/Vision/XHTTP/XUDP. На этапе 6 действуют официальные эталоны WireGuard/AmneziaWG, на этапе 10 — завершённый Flowseal на Zapret2, оригинальный Zapret2 и zapret2-gui в утверждённом порядке. MIPS обязателен для сравнения на этапе 9. Выбирать подходящие источники реализации и проверять происхождение, ревизии и лицензии по [UPSTREAM](https://github.com/geliopat/Aeris-Core/blob/main/docs/UPSTREAM.md). Внутренние библиотеки, алгоритмы, сетевые стеки и механизмы пересматриваемы по измеримым критериям; сохраняй требования к собственному сетевому ядру Rust, публичным контрактам и безопасности.
 - VPN/DPI независимы, DNS имеет собственный lifecycle. Не модифицировать прокси-транспорт DPI по умолчанию. Не допускать скрытых утечек или обхода Kill Switch. Не выполнять произвольные BAT/CMD/Lua OS commands от SYSTEM.
-- CLI `aeris` из любой директории pwsh, GUI `Aeris.exe`, ядро `aeris-core.exe`, сервис `AerisCore`. Не полагаться на регистр файлов Windows. Не создавать alias clash.
+- CLI `aeris` из любой директории pwsh, GUI `Aeris.exe`, ядро `aeris-core.exe`, сервис `AerisSvc` (D-62: имя службы переименовано с `AerisCore`, чтобы не путать с бинарём ядра `aeris-core.exe`). Не полагаться на регистр файлов Windows. Не создавать alias clash.
 - YAML подписки неизменяем, пользовательские правила отдельно и приоритетнее. Не вводить общий override, `nooverride`, Lua config overrides. Отдельный адаптированный Mihomo template Remnawave.
 - Только два режима UI: без providermode простой, с providermode полный. Нет ручного переключателя, редактирования виджетов, IP в простом; полный IP всегда при наличии, без анонса. Соблюдать согласованное размещение UI и общий hover glow. Не возвращать старые макеты, popup выбора или ранее отвергнутые функции.
 - Release/Nightly, без Preview. Нет отдельного полного backup/export настроек. Внутренний rollback остаётся. Не публиковать стабильный Release до gate 1.0.0.
@@ -49,7 +49,7 @@ All referenced design documents are canonical in [Aeris-Core/docs](https://githu
 | `architect` | Архитектура, границы репозиториев, контракты YAML, API/IPC и зависимость этапов. |
 | `core` | `Aeris-Core/crates/`, логика Rust, конфигурация, транспорт, маршрутизация, VPN/DNS/DPI и серверная логика API/IPC. |
 | `frontend` | `Aeris/src/Aeris/`, WinUI 3, подписки, клиентские заголовки и клиентская сторона IPC. |
-| `system` | Интеграция Windows, CLI/PATH, служба `AerisCore`, драйверы, WFP/TUN, операции установки и удаления. |
+| `system` | Интеграция Windows, CLI/PATH, служба `AerisSvc`, драйверы, WFP/TUN, операции установки и удаления. |
 | `security` | Независимая проверка границ доверия, утечек, привилегий, секретов и поставки. |
 | `qa` | Независимые проверки, регрессии, межоперационные тесты и доказательства совместимости. |
 | `devops` | GitHub Actions, упаковка, Nightly, Release и отчёты об upstream. |
