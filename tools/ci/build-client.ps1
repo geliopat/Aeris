@@ -20,6 +20,8 @@ $archiveBytes = 0
 $restoreTime = 0
 $buildTime = 0
 $buildResult = 'not run'
+$formatTime = 0
+$formatResult = 'not run'
 $sdk = 'unavailable'
 $lock = Get-Content -LiteralPath 'src/Aeris/packages.lock.json' -Raw | ConvertFrom-Json -AsHashtable
 $lockedArchives = @{}
@@ -122,6 +124,16 @@ try {
     $buildTime = $clock.Elapsed.TotalSeconds - $buildStart
     $buildResult = 'rebuilt and verified'
 
+    $formatStart = $clock.Elapsed.TotalSeconds
+    $formatResult = 'failed'
+    # AUD-T7-10: dotnet format — обязательная проверка каждого коммита
+    # (TESTING.md §1, AGENTS §4). --verify-no-changes — режим гейта:
+    # нарушение форматирования — отказ, а не авто-правка.
+    dotnet format $project --verify-no-changes --no-restore
+    if ($LASTEXITCODE -ne 0) { throw 'dotnet format verification failed.' }
+    $formatTime = $clock.Elapsed.TotalSeconds - $formatStart
+    $formatResult = 'verified (--verify-no-changes)'
+
     if ($SaveArchives -and $Mode -ne 'CLEAN' -and $cacheResult -eq 'miss') {
         $packages = @(Get-ChildItem -LiteralPath $env:NUGET_PACKAGES -Recurse -File -Filter '*.nupkg' |
             Where-Object { $lockedArchives.ContainsKey($_.Name) })
@@ -148,8 +160,10 @@ try {
         "- .NET SDK: $sdk"
         "- Runner image: $env:ImageOS $env:ImageVersion"
         "- Client: $buildResult; the current verification compiles from source"
+        "- Formatting: $formatResult"
         ('- Package restore and validation: {0:N1}s' -f $restoreTime)
         ('- Compilation: {0:N1}s' -f $buildTime)
+        ('- Formatting check: {0:N1}s' -f $formatTime)
         '- Separate test project and packaging: pending'
         ('- Client task total: {0:N1}s' -f $clock.Elapsed.TotalSeconds)
     )
